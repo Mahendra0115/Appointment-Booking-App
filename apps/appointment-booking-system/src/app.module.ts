@@ -8,6 +8,7 @@ import jwtConfig from './config/jwt.config';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HealthController } from './health/health.controller';
 
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
@@ -63,7 +64,7 @@ import { AvailabilityModule } from './availability/availability.module';
     DiscoveryModule,
     AvailabilityModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}
