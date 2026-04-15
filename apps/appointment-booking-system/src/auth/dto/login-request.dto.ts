@@ -9,4 +9,6 @@ export class LoginRequestDto {
   @IsString()
   @MinLength(6)
   password: string;
+
+  
 }

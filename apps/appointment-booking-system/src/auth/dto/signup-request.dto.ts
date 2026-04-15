@@ -24,4 +24,5 @@ export class SignupRequestDto {
 
   @IsEnum(Role)
   role: Role;
+  
 }

@@ -31,4 +31,6 @@ export class AuthController {
     const result = await this.authService.login(loginDto);
     return new ApiResponseDto(true, 'Login successful', result);
   }
+
+  
 }

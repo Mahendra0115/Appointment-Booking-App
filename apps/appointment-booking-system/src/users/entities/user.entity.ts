@@ -19,4 +19,5 @@ export class User extends BaseEntity {
     enum: Role,
   })
   role: Role;
+  
 }

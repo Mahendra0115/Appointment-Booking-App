@@ -74,5 +74,6 @@ import { SlotsModule } from './slots/slots.module';
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
+  
 })
 export class AppModule {}

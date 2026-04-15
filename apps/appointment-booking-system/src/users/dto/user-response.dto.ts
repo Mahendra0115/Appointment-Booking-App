@@ -7,4 +7,5 @@ export class UserResponseDto {
   role: Role;
   createdAt: Date;
   updatedAt: Date;
+  
 }

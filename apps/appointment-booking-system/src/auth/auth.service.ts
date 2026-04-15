@@ -48,6 +48,8 @@ export class AuthService {
       accessToken,
       user: this.usersService.toUserResponse(user),
     };
+
+    
   }
 
   private async generateAccessToken(user: User): Promise<string> {
