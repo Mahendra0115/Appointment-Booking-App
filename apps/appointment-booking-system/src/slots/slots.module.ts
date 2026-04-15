@@ -1,0 +1,21 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { UsersModule } from '../users/users.module';
+import { BookingModule } from '../booking/booking.module';
+import { RecurringAvailability } from '../availability/entities/recurring-availability.entity';
+import { AvailabilityOverride } from '../availability/entities/availability-override.entity';
+
+import { SlotsController } from './slots.controller';
+import { SlotsService } from './slots.service';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([RecurringAvailability, AvailabilityOverride]),
+    UsersModule,
+    BookingModule,
+  ],
+  controllers: [SlotsController],
+  providers: [SlotsService],
+})
+export class SlotsModule {}
