@@ -16,7 +16,13 @@ import { AccessTestModule } from './access-test/access-test.module';
 import { DoctorModule } from './doctor/doctor.module';
 import { PatientModule } from './patient/patient.module';
 import { DiscoveryModule } from './discovery/discovery.module';
-import { AvailabilityModule } from './availability/availability.module';
+import { AvailabilityModule } from './availability/availability.module';   // update
+
+
+
+import { BookingModule } from './booking/booking.module';
+import { SlotsModule } from './slots/slots.module';
+
 
 @Module({
   imports: [
@@ -63,6 +69,8 @@ import { AvailabilityModule } from './availability/availability.module';
     PatientModule,
     DiscoveryModule,
     AvailabilityModule,
+    BookingModule,
+    SlotsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],

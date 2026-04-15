@@ -26,3 +26,5 @@ export class RecurringAvailability extends BaseEntity {
   @Column({ name: 'end_time', type: 'time' })
   endTime: string;
 }
+
+// update

@@ -21,3 +21,6 @@ export class AvailabilityOverride extends BaseEntity {
   @Column({ name: 'end_time', type: 'time' })
   endTime: string;
 }
+
+
+// update
