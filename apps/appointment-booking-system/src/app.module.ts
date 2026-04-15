@@ -62,6 +62,7 @@ import { SlotsModule } from './slots/slots.module';
       },
     }),
 
+    
     UsersModule,
     AuthModule,
     AccessTestModule,
@@ -74,6 +75,6 @@ import { SlotsModule } from './slots/slots.module';
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
-  
+
 })
 export class AppModule {}

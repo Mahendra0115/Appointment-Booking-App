@@ -24,6 +24,7 @@ export class PatientService {
     private readonly usersService: UsersService,
   ) {}
 
+  
   // ===== Task 3 methods (preserved) =====
   async getPatientProfile(userId: string) {
     const user = await this.usersService.findById(userId);

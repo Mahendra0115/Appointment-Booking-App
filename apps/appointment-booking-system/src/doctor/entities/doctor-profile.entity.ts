@@ -42,4 +42,5 @@ export class DoctorProfile extends BaseEntity {
 
   @Column({ name: 'is_onboarding_completed', default: true })
   isOnboardingCompleted: boolean;
+  
 }

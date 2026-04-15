@@ -13,6 +13,7 @@ export class PatientProfile extends BaseEntity {
     eager: true,
     onDelete: 'CASCADE',
   })
+  
   @JoinColumn({ name: 'user_id' })
   user: User;
 

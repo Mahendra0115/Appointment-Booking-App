@@ -139,4 +139,5 @@ export class DoctorService {
       updatedAt: profile.updatedAt,
     };
   }
+  
 }

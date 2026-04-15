@@ -43,4 +43,5 @@ export class UpdateDoctorProfileDto {
   @IsString()
   @Transform(({ value }) => value?.trim())
   bio?: string;
+  
 }

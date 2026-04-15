@@ -69,4 +69,5 @@ export class DoctorController {
     const data = await this.doctorService.getMyOnboardingProfile(user.sub);
     return new ApiResponseDto(true, 'Doctor onboarding profile fetched successfully', data);
   }
+  
 }

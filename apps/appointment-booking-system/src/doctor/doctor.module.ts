@@ -12,4 +12,5 @@ import { DoctorService } from './doctor.service';
   providers: [DoctorService],
   exports: [DoctorService],
 })
+
 export class DoctorModule {}

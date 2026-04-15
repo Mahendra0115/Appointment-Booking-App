@@ -12,4 +12,5 @@ export class PatientProfileResponseDto {
   isOnboardingCompleted: boolean;
   createdAt: Date;
   updatedAt: Date;
+  
 }
