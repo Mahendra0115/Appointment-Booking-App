@@ -13,4 +13,5 @@ export class DoctorDiscoveryQueryDto {
   @MaxLength(120)
   @Transform(({ value }) => value?.trim())
   search?: string;
+  
 }

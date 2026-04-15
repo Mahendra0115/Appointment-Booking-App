@@ -10,4 +10,5 @@ import { DiscoveryService } from './discovery.service';
   controllers: [DiscoveryController],
   providers: [DiscoveryService],
 })
+
 export class DiscoveryModule {}

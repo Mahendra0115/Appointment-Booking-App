@@ -30,4 +30,5 @@ export class DiscoveryController {
     const data = await this.discoveryService.getDoctorById(id);
     return new ApiResponseDto(true, 'Doctor details fetched successfully', data);
   }
+  
 }

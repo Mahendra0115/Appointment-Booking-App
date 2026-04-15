@@ -62,7 +62,7 @@ import { SlotsModule } from './slots/slots.module';
       },
     }),
 
-    
+
     UsersModule,
     AuthModule,
     AccessTestModule,
@@ -77,4 +77,5 @@ import { SlotsModule } from './slots/slots.module';
   providers: [AppService],
 
 })
+
 export class AppModule {}
