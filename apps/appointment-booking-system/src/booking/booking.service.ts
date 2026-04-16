@@ -20,4 +20,24 @@ export class BookingService {
       },
     });
   }
+
+  async countBookedWithinWindow(
+    doctorId: string,
+    bookingDate: string,
+    windowStartTime: string,
+    windowEndTime: string,
+  ) {
+    const bookedAppointments = await this.appointmentBookingRepository.find({
+      where: {
+        doctor: { id: doctorId },
+        bookingDate,
+        status: 'BOOKED',
+      },
+    });
+
+    return bookedAppointments.filter(
+      (booking) =>
+        booking.startTime >= windowStartTime && booking.endTime <= windowEndTime,
+    ).length;
+  }
 }

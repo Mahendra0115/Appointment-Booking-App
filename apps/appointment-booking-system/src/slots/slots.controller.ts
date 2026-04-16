@@ -23,9 +23,8 @@ export class SlotsController {
     const data = await this.slotsService.getAvailableSlotsForDoctor(
       doctorId,
       query.date,
-      query.slotDuration ?? 15,
     );
 
-    return new ApiResponseDto(true, 'Available slots fetched successfully', data);
+    return new ApiResponseDto(true, 'Available schedule fetched successfully', data);
   }
 }

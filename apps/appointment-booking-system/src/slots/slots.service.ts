@@ -1,13 +1,15 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { DayOfWeek } from '../availability/enums/day-of-week.enum';
 import { UsersService } from '../users/users.service';
 import { AvailabilityOverride } from '../availability/entities/availability-override.entity';
 import { RecurringAvailability } from '../availability/entities/recurring-availability.entity';
 import { BookingService } from '../booking/booking.service';
+import { SchedulingService } from '../scheduling/scheduling.service';
+import { SchedulingType } from '../scheduling/enums/scheduling-type.enum';
 import { ResolvedAvailabilityWindow } from './interfaces/resolved-availability-window.interface';
+import { DayOfWeek } from '../availability/enums/day-of-week.enum';
 
 @Injectable()
 export class SlotsService {
@@ -20,28 +22,50 @@ export class SlotsService {
 
     private readonly usersService: UsersService,
     private readonly bookingService: BookingService,
+    private readonly schedulingService: SchedulingService,
   ) {}
 
-  async getAvailableSlotsForDoctor(
-    doctorId: string,
-    date: string,
-    slotDuration: number,
-  ) {
+  async getAvailableSlotsForDoctor(doctorId: string, date: string) {
     const doctor = await this.usersService.findById(doctorId);
 
     if (!doctor) {
       throw new NotFoundException('Doctor not found');
     }
 
-    if (slotDuration <= 0) {
-      throw new BadRequestException('slotDuration must be greater than 0');
-    }
-
     const windows = await this.resolveAvailabilityForDate(doctorId, date);
 
-    const generatedSlots = this.generateSlotsFromWindows(windows, slotDuration);
+    const schedulingConfig =
+      await this.schedulingService.findConfigByDoctorId(doctorId);
 
-    const futureSlots = this.filterFutureSlots(date, generatedSlots);
+    const schedulingType =
+      schedulingConfig?.schedulingType ?? SchedulingType.STREAM;
+    const slotDuration = schedulingConfig?.slotDuration ?? 15;
+    const bufferTime = schedulingConfig?.bufferTime ?? 0;
+    const waveCapacity = schedulingConfig?.waveCapacity ?? 1;
+
+    if (schedulingType === SchedulingType.WAVE) {
+      const waves = await this.generateWaveWindows(
+        doctorId,
+        date,
+        windows,
+        waveCapacity,
+      );
+
+      return {
+        doctorId,
+        date,
+        schedulingType: SchedulingType.WAVE,
+        waves,
+      };
+    }
+
+    const generatedSlots = this.generateStreamSlotsFromWindows(
+      windows,
+      slotDuration,
+      bufferTime,
+    );
+
+    const futureSlots = this.filterFutureItems(date, generatedSlots);
 
     const bookedSlots = await this.bookingService.findBookedSlotsForDoctor(
       doctorId,
@@ -51,14 +75,17 @@ export class SlotsService {
     const availableSlots = futureSlots.filter((slot) => {
       return !bookedSlots.some(
         (booking) =>
-          booking.startTime === slot.startTime && booking.endTime === slot.endTime,
+          booking.startTime === slot.startTime &&
+          booking.endTime === slot.endTime,
       );
     });
 
     return {
       doctorId,
       date,
+      schedulingType: SchedulingType.STREAM,
       slotDuration,
+      bufferTime,
       slots: availableSlots,
     };
   }
@@ -84,13 +111,14 @@ export class SlotsService {
 
     const dayOfWeek = this.getDayOfWeekFromDate(date);
 
-    const recurringAvailabilities = await this.recurringAvailabilityRepository.find({
-      where: {
-        doctor: { id: doctorId },
-        dayOfWeek,
-      },
-      order: { startTime: 'ASC' },
-    });
+    const recurringAvailabilities =
+      await this.recurringAvailabilityRepository.find({
+        where: {
+          doctor: { id: doctorId },
+          dayOfWeek,
+        },
+        order: { startTime: 'ASC' },
+      });
 
     return recurringAvailabilities.map((availability) => ({
       startTime: availability.startTime,
@@ -98,9 +126,10 @@ export class SlotsService {
     }));
   }
 
-  private generateSlotsFromWindows(
+  private generateStreamSlotsFromWindows(
     windows: ResolvedAvailabilityWindow[],
     slotDuration: number,
+    bufferTime: number,
   ) {
     const slots: Array<{ startTime: string; endTime: string }> = [];
 
@@ -110,29 +139,72 @@ export class SlotsService {
 
       while (currentStartMinutes + slotDuration <= windowEndMinutes) {
         const slotStart = this.minutesToTime(currentStartMinutes);
-        const slotEnd = this.minutesToTime(currentStartMinutes + slotDuration);
+        const slotEnd = this.minutesToTime(
+          currentStartMinutes + slotDuration,
+        );
 
         slots.push({
           startTime: slotStart,
           endTime: slotEnd,
         });
 
-        currentStartMinutes += slotDuration;
+        currentStartMinutes += slotDuration + bufferTime;
       }
     }
 
     return slots;
   }
 
-  private filterFutureSlots(
+  private async generateWaveWindows(
+    doctorId: string,
     date: string,
-    slots: Array<{ startTime: string; endTime: string }>,
+    windows: ResolvedAvailabilityWindow[],
+    waveCapacity: number,
+  ) {
+    const futureWindows = this.filterFutureItems(date, windows);
+
+    const results: Array<{
+      startTime: string;
+      endTime: string;
+      maxPatients: number;
+      bookedPatients: number;
+      remainingCapacity: number;
+    }> = [];
+
+    for (const window of futureWindows) {
+      const bookedPatients =
+        await this.bookingService.countBookedWithinWindow(
+          doctorId,
+          date,
+          window.startTime,
+          window.endTime,
+        );
+
+      const remainingCapacity = waveCapacity - bookedPatients;
+
+      if (remainingCapacity > 0) {
+        results.push({
+          startTime: window.startTime,
+          endTime: window.endTime,
+          maxPatients: waveCapacity,
+          bookedPatients,
+          remainingCapacity,
+        });
+      }
+    }
+
+    return results;
+  }
+
+  private filterFutureItems(
+    date: string,
+    items: Array<{ startTime: string; endTime: string }>,
   ) {
     const now = new Date();
     const today = now.toISOString().split('T')[0];
 
     if (date > today) {
-      return slots;
+      return items;
     }
 
     if (date < today) {
@@ -141,10 +213,12 @@ export class SlotsService {
 
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-    return slots.filter((slot) => this.timeToMinutes(slot.startTime) > currentMinutes);
+    return items.filter(
+      (item) => this.timeToMinutes(item.startTime) > currentMinutes,
+    );
   }
 
- private getDayOfWeekFromDate(date: string): DayOfWeek {
+  private getDayOfWeekFromDate(date: string): DayOfWeek {
   const dayIndex = new Date(date).getDay();
 
   const days: DayOfWeek[] = [

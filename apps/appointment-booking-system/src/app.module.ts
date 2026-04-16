@@ -18,7 +18,7 @@ import { PatientModule } from './patient/patient.module';
 import { DiscoveryModule } from './discovery/discovery.module';
 import { AvailabilityModule } from './availability/availability.module';   // update
 
-
+import { SchedulingModule } from './scheduling/scheduling.module';
 
 import { BookingModule } from './booking/booking.module';
 import { SlotsModule } from './slots/slots.module';
@@ -72,6 +72,7 @@ import { SlotsModule } from './slots/slots.module';
     AvailabilityModule,
     BookingModule,
     SlotsModule,
+    SchedulingModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
