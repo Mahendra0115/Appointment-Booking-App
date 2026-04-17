@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -21,7 +21,12 @@ export class SlotsService {
     private readonly availabilityOverrideRepository: Repository<AvailabilityOverride>,
 
     private readonly usersService: UsersService,
-    private readonly bookingService: BookingService,
+
+
+  @Inject(forwardRef(() => BookingService))
+  private readonly bookingService: BookingService,
+  
+    // private readonly bookingService: BookingService,
     private readonly schedulingService: SchedulingService,
   ) {}
 
@@ -32,7 +37,10 @@ export class SlotsService {
       throw new NotFoundException('Doctor not found');
     }
 
-    const windows = await this.resolveAvailabilityForDate(doctorId, date);
+    const windows = await this.getResolvedAvailabilityForDateForInternalUse(
+      doctorId,
+      date,
+    );
 
     const schedulingConfig =
       await this.schedulingService.findConfigByDoctorId(doctorId);
@@ -59,11 +67,12 @@ export class SlotsService {
       };
     }
 
-    const generatedSlots = this.generateStreamSlotsFromWindows(
-      windows,
-      slotDuration,
-      bufferTime,
-    );
+    const generatedSlots =
+      this.generateStreamSlotsFromWindowsForInternalUse(
+        windows,
+        slotDuration,
+        bufferTime,
+      );
 
     const futureSlots = this.filterFutureItems(date, generatedSlots);
 
@@ -90,7 +99,7 @@ export class SlotsService {
     };
   }
 
-  private async resolveAvailabilityForDate(
+  async getResolvedAvailabilityForDateForInternalUse(
     doctorId: string,
     date: string,
   ): Promise<ResolvedAvailabilityWindow[]> {
@@ -126,7 +135,7 @@ export class SlotsService {
     }));
   }
 
-  private generateStreamSlotsFromWindows(
+  generateStreamSlotsFromWindowsForInternalUse(
     windows: ResolvedAvailabilityWindow[],
     slotDuration: number,
     bufferTime: number,
@@ -219,20 +228,20 @@ export class SlotsService {
   }
 
   private getDayOfWeekFromDate(date: string): DayOfWeek {
-  const dayIndex = new Date(date).getDay();
+    const dayIndex = new Date(date).getDay();
 
-  const days: DayOfWeek[] = [
-    DayOfWeek.SUNDAY,
-    DayOfWeek.MONDAY,
-    DayOfWeek.TUESDAY,
-    DayOfWeek.WEDNESDAY,
-    DayOfWeek.THURSDAY,
-    DayOfWeek.FRIDAY,
-    DayOfWeek.SATURDAY,
-  ];
+    const days: DayOfWeek[] = [
+      DayOfWeek.SUNDAY,
+      DayOfWeek.MONDAY,
+      DayOfWeek.TUESDAY,
+      DayOfWeek.WEDNESDAY,
+      DayOfWeek.THURSDAY,
+      DayOfWeek.FRIDAY,
+      DayOfWeek.SATURDAY,
+    ];
 
-  return days[dayIndex];
-}
+    return days[dayIndex];
+  }
 
   private timeToMinutes(time: string): number {
     const [hours, minutes] = time.split(':').map(Number);

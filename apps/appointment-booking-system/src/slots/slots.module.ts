@@ -1,6 +1,4 @@
-
-
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { UsersModule } from '../users/users.module';
@@ -13,13 +11,22 @@ import { SlotsController } from './slots.controller';
 import { SlotsService } from './slots.service';
 
 @Module({
+  // imports: [
+  //   TypeOrmModule.forFeature([RecurringAvailability, AvailabilityOverride]),
+  //   UsersModule,
+  //   BookingModule,
+  //   SchedulingModule,
+  // ],
+
+
   imports: [
-    TypeOrmModule.forFeature([RecurringAvailability, AvailabilityOverride]),
-    UsersModule,
-    BookingModule,
-    SchedulingModule,
-  ],
+  TypeOrmModule.forFeature([RecurringAvailability, AvailabilityOverride]),
+  UsersModule,
+  forwardRef(() => BookingModule),
+  SchedulingModule,
+],
   controllers: [SlotsController],
   providers: [SlotsService],
+  exports: [SlotsService],
 })
 export class SlotsModule {}
