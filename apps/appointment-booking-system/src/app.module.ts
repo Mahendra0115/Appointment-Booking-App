@@ -22,7 +22,7 @@ import { SchedulingModule } from './scheduling/scheduling.module';
 
 import { BookingModule } from './booking/booking.module';
 import { SlotsModule } from './slots/slots.module';
-
+import { ReschedulingModule } from './rescheduling/rescheduling.module';
 
 @Module({
   imports: [
@@ -73,6 +73,7 @@ import { SlotsModule } from './slots/slots.module';
     BookingModule,
     SlotsModule,
     SchedulingModule,
+    ReschedulingModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
