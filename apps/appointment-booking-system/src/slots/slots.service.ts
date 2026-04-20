@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, forwardRef, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -21,6 +21,7 @@ export class SlotsService {
     private readonly availabilityOverrideRepository: Repository<AvailabilityOverride>,
 
     private readonly usersService: UsersService,
+    @Inject(forwardRef(() => BookingService))
     private readonly bookingService: BookingService,
     private readonly schedulingService: SchedulingService,
   ) {}
@@ -88,6 +89,25 @@ export class SlotsService {
       bufferTime,
       slots: availableSlots,
     };
+  }
+
+  async getResolvedAvailabilityForDateForInternalUse(
+    doctorId: string,
+    date: string,
+  ): Promise<ResolvedAvailabilityWindow[]> {
+    return this.resolveAvailabilityForDate(doctorId, date);
+  }
+
+  generateStreamSlotsFromWindowsForInternalUse(
+    windows: ResolvedAvailabilityWindow[],
+    slotDuration: number,
+    bufferTime: number,
+  ) {
+    return this.generateStreamSlotsFromWindows(
+      windows,
+      slotDuration,
+      bufferTime,
+    );
   }
 
   private async resolveAvailabilityForDate(
